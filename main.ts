@@ -108,6 +108,32 @@ function fillSoftCircle(
   }
 }
 
+function stampSoftBrush(
+  x: number,
+  y: number,
+  rad: number,
+  r: number,
+  g: number,
+  b: number,
+  alpha: number,
+  aaMargin = 0.8
+) {
+  const minX = Math.max(0, Math.floor(x - rad - 1));
+  const maxX = Math.min(W - 1, Math.ceil(x + rad + 1));
+  const minY = Math.max(0, Math.floor(y - rad - 1));
+  const maxY = Math.min(H - 1, Math.ceil(y + rad + 1));
+  const featherSpan = 0.4 + aaMargin;
+  for (let py = minY; py <= maxY; py++) {
+    for (let px = minX; px <= maxX; px++) {
+      const dist = Math.hypot(px - x, py - y);
+      if (dist < rad + aaMargin) {
+        const cov = clamp(1 - (dist - (rad - 0.4)) / featherSpan, 0, 1);
+        setPixelBlend(px, py, r, g, b, alpha * cov);
+      }
+    }
+  }
+}
+
 // Draw a tapered quadratic bezier stroke with soft antialiasing
 function drawTaperedCurve(
   x0: number,
@@ -133,20 +159,7 @@ function drawTaperedCurve(
     const y = it * it * y0 + 2 * it * t * cy + t * t * y1;
     const w = lerp(w0, w1, t);
     const a = alpha * (0.35 + 0.65 * Math.sin(t * Math.PI));
-    const rad = Math.max(0.6, w);
-    const minX = Math.max(0, Math.floor(x - rad - 1));
-    const maxX = Math.min(W - 1, Math.ceil(x + rad + 1));
-    const minY = Math.max(0, Math.floor(y - rad - 1));
-    const maxY = Math.min(H - 1, Math.ceil(y + rad + 1));
-    for (let py = minY; py <= maxY; py++) {
-      for (let px = minX; px <= maxX; px++) {
-        const dist = Math.hypot(px - x, py - y);
-        if (dist < rad + 0.8) {
-          const cov = clamp(1 - (dist - (rad - 0.4)) / 1.2, 0, 1);
-          setPixelBlend(px, py, r, g, b, a * cov);
-        }
-      }
-    }
+    stampSoftBrush(x, y, Math.max(0.6, w), r, g, b, a, 0.8);
   }
 }
 
@@ -167,19 +180,7 @@ function drawLine(
     const t = i / steps;
     const x = lerp(x0, x1, t);
     const y = lerp(y0, y1, t);
-    const minX = Math.max(0, Math.floor(x - w - 1));
-    const maxX = Math.min(W - 1, Math.ceil(x + w + 1));
-    const minY = Math.max(0, Math.floor(y - w - 1));
-    const maxY = Math.min(H - 1, Math.ceil(y + w + 1));
-    for (let py = minY; py <= maxY; py++) {
-      for (let px = minX; px <= maxX; px++) {
-        const d = Math.hypot(px - x, py - y);
-        if (d < w + 0.7) {
-          const cov = clamp(1 - (d - (w - 0.4)) / 1.1, 0, 1);
-          setPixelBlend(px, py, r, g, b, alpha * cov);
-        }
-      }
-    }
+    stampSoftBrush(x, y, w, r, g, b, alpha, 0.7);
   }
 }
 
