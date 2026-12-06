@@ -125,7 +125,7 @@ function drawTaperedCurve(
   steps?: number
 ) {
   const approxLen = Math.hypot(cx - x0, cy - y0) + Math.hypot(x1 - cx, y1 - cy);
-  const nSteps = steps ?? Math.max(16, Math.ceil(approxLen * 1.4));
+  const nSteps = Math.max(steps ?? 0, Math.ceil(approxLen * 1.4), 16);
   for (let i = 0; i <= nSteps; i++) {
     const t = i / nSteps;
     const it = 1 - t;
@@ -229,8 +229,11 @@ function renderBasket(rng: () => number) {
     const cy = 622 + Math.sin(ang) * 52;
     fillSoftCircle(cx, cy, 20, 16, 0.70, 0.52, 0.34, 0.85, 0.35);
   }
-  // Cozy dark interior of basket
+  // Cozy dark interior of basket + soft cream-peach knitted blanket
   fillSoftCircle(512, 622, 265, 50, 0.38, 0.26, 0.16, 0.72, 0.35);
+  fillSoftCircle(512, 616, 252, 44, 0.96, 0.90, 0.82, 0.88, 0.3);
+  fillSoftCircle(410, 614, 72, 28, 0.98, 0.92, 0.84, 0.85, 0.35);
+  fillSoftCircle(614, 614, 72, 28, 0.98, 0.92, 0.84, 0.85, 0.35);
 
   // Basket body base wash
   fillSoftCircle(512, 745, 290, 145, 0.76, 0.58, 0.38, 0.92, 0.14, 0.12);
@@ -388,16 +391,16 @@ function renderCat(rng: () => number) {
     const g = isCream ? 0.92 * shade : 0.56 * shade;
     const b = isCream ? 0.82 * shade : 0.26 * shade;
 
-    // Natural fur flow: upward on forehead, outward-and-downward on cheeks
+    // Natural fur flow: upward on forehead, soft curved tufts on cheeks
     const baseAng = Math.atan2(fy - headCy, fx - headCx);
-    const downwardBias = fy > headCy - 10 ? 0.45 * Math.sign(fx - headCx || 1) : 0;
-    const flowAng = baseAng + downwardBias + (rng() - 0.5) * 0.28;
-    const len = 10 + rng() * 14;
+    const downwardBias = fy > headCy - 15 ? 0.55 * Math.sign(fx - headCx || 1) : 0;
+    const flowAng = baseAng + downwardBias + (rng() - 0.5) * 0.22;
+    const len = 9 + rng() * 11;
     const x1 = fx + Math.cos(flowAng) * len;
     const y1 = fy + Math.sin(flowAng) * len;
-    const cx = (fx + x1) * 0.5 + (rng() - 0.5) * 4;
-    const cy = (fy + y1) * 0.5 + (rng() - 0.5) * 4;
-    drawTaperedCurve(fx, fy, cx, cy, x1, y1, 1.4, 0.3, r, g, b, 0.34, 10);
+    const cx = (fx + x1) * 0.5 + (rng() - 0.5) * 3;
+    const cy = (fy + y1) * 0.5 + (rng() - 0.5) * 3;
+    drawTaperedCurve(fx, fy, cx, cy, x1, y1, 1.3, 0.25, r, g, b, 0.32, 10);
   }
 
   // Fluffy chest fur strands
@@ -422,21 +425,27 @@ function renderCat(rng: () => number) {
     );
   }
 
-  // Cute resting paw on basket rim
-  fillSoftCircle(410, 622, 34, 24, 0.98, 0.93, 0.85, 0.95, 0.25);
-  fillSoftCircle(410, 616, 30, 20, 0.92, 0.65, 0.36, 0.35, 0.4);
-  drawTaperedCurve(396, 618, 396, 632, 396, 642, 1.2, 0.8, 0.38, 0.24, 0.15, 0.5, 10);
-  drawTaperedCurve(412, 620, 412, 634, 412, 644, 1.2, 0.8, 0.38, 0.24, 0.15, 0.5, 10);
-  drawTaperedCurve(426, 618, 426, 632, 426, 642, 1.2, 0.8, 0.38, 0.24, 0.15, 0.5, 10);
+  // Two cute resting paws on basket rim
+  const drawPaw = (px: number, py: number) => {
+    fillSoftCircle(px, py + 8, 34, 20, 0.32, 0.20, 0.12, 0.25, 0.5);
+    fillSoftCircle(px, py, 33, 23, 0.98, 0.93, 0.85, 0.96, 0.22);
+    fillSoftCircle(px, py - 6, 28, 18, 0.92, 0.65, 0.36, 0.32, 0.4);
+    drawTaperedCurve(px - 12, py - 2, px - 13, py + 12, px - 12, py + 21, 1.2, 0.7, 0.38, 0.24, 0.15, 0.48);
+    drawTaperedCurve(px, py, px, py + 14, px, py + 23, 1.2, 0.7, 0.38, 0.24, 0.15, 0.48);
+    drawTaperedCurve(px + 12, py - 2, px + 13, py + 12, px + 12, py + 21, 1.2, 0.7, 0.38, 0.24, 0.15, 0.48);
+  };
+  drawPaw(418, 636);
+  drawPaw(606, 636);
 
   // Glossy expressive eyes
   const drawEye = (ex: number, ey: number, radius: number) => {
     // Soft eye socket shadow
     fillSoftCircle(ex, ey, radius + 9, radius + 7, 0.52, 0.28, 0.14, 0.25, 0.6);
-    // Iris (warm emerald-amber gradient)
-    fillSoftCircle(ex, ey, radius, radius, 0.22, 0.50, 0.27, 0.98, 0.1);
-    fillSoftCircle(ex, ey + 4, radius * 0.85, radius * 0.82, 0.44, 0.68, 0.32, 0.65, 0.4);
-    fillSoftCircle(ex, ey + 2, radius * 0.68, radius * 0.68, 0.76, 0.64, 0.24, 0.42, 0.5);
+    // Iris (deep limbal ring + warm emerald-amber gradient)
+    fillSoftCircle(ex, ey, radius, radius, 0.12, 0.28, 0.16, 0.98, 0.12);
+    fillSoftCircle(ex, ey, radius * 0.90, radius * 0.90, 0.24, 0.52, 0.28, 0.96, 0.15);
+    fillSoftCircle(ex, ey + 4, radius * 0.80, radius * 0.78, 0.48, 0.70, 0.32, 0.68, 0.4);
+    fillSoftCircle(ex, ey + 2, radius * 0.65, radius * 0.65, 0.82, 0.68, 0.26, 0.48, 0.5);
     // Radial iris fibers
     for (let i = 0; i < 42; i++) {
       const a = (i / 42) * Math.PI * 2;
@@ -477,8 +486,12 @@ function renderCat(rng: () => number) {
     );
   };
 
-  drawEye(434, 412, 37);
-  drawEye(590, 412, 37);
+  drawEye(438, 412, 40);
+  drawEye(586, 412, 40);
+
+  // Soft rosy-peach watercolor cheek blush
+  fillSoftCircle(412, 448, 28, 18, 0.96, 0.62, 0.56, 0.22, 0.65);
+  fillSoftCircle(612, 448, 28, 18, 0.96, 0.62, 0.56, 0.22, 0.65);
 
   // Cute pink triangle nose
   fillSoftCircle(512, 466, 15, 11, 0.94, 0.54, 0.56, 0.95, 0.25);
@@ -540,8 +553,10 @@ function renderProps() {
   };
   drawLine(255, 895, 275, 815, 2.2, 0.40, 0.58, 0.34, 0.85);
   drawLine(290, 905, 318, 842, 2.0, 0.40, 0.58, 0.34, 0.85);
+  drawLine(240, 890, 228, 845, 1.8, 0.40, 0.58, 0.34, 0.82);
   drawDaisy(275, 810, 1.05);
   drawDaisy(320, 838, 0.85);
+  drawDaisy(226, 842, 0.72);
 }
 
 // Encode RGB Float32Array to 24-bit PNG with Paeth scanline filtering
